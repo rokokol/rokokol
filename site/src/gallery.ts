@@ -50,14 +50,19 @@ function plural(count: number, one: string, few: string, many: string): string {
 // can change without touching this file. A failed read leaves the folders empty and says
 // so, instead of carrying a second copy of the data here
 let ALBUMS: Album[] = [];
+// The first route paints the shelf before albums.json arrives, and an empty shelf then
+// means "not yet", not "broken"
+let albumsState: "loading" | "ready" | "failed" = "loading";
 
 export async function loadAlbums(): Promise<Album[]> {
   try {
     const response = await fetch("albums.json", { cache: "no-store" });
     const data: unknown = await response.json();
     ALBUMS = parseAlbums(data);
+    albumsState = "ready";
   } catch {
     ALBUMS = [];
+    albumsState = "failed";
   }
   renderAlbums();
   return ALBUMS;
@@ -75,9 +80,15 @@ function threePrints(photos: readonly AlbumEntry[]): AlbumEntry[] {
 }
 
 function renderAlbums(): void {
+  if (albumsState === "loading") {
+    albumGrid.replaceChildren();
+    return;
+  }
   if (!ALBUMS.length) {
     albumGrid.innerHTML =
-      '<p class="note error">альбомы не прочитались: albums.json рядом со страницей не открылся</p>';
+      albumsState === "failed"
+        ? '<p class="note error">альбомы не прочитались: albums.json рядом со страницей не открылся</p>'
+        : '<p class="note">альбомов пока нет</p>';
     return;
   }
   albumGrid.innerHTML = ALBUMS.map((album, index) => {

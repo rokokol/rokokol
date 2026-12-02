@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { copyFile, cp, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import { build } from "esbuild";
 import { z } from "zod";
 import albumsData from "../albums.json" with { type: "json" };
@@ -11,6 +12,18 @@ import { referencedAssets } from "./assets.ts";
 import { bannerPath, parseBrand, renderSocialMeta } from "./brand.ts";
 import { parseAlbums, parseProjects } from "./catalog.ts";
 import { parseResumes, renderResumes, resumePath } from "./resumes.ts";
+
+// Pages serves every file with max-age=600, so a browser keeps an old bundle for ten
+// minutes after a deploy: a name that carries the content hash makes the new page ask
+// for the new file instead
+async function fingerprint(stagingDir: string, file: string): Promise<string> {
+  const bytes = await readFile(join(stagingDir, file));
+  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+  const { name, ext } = parse(file);
+  const hashed = `${name}.${hash}${ext}`;
+  await rename(join(stagingDir, file), join(stagingDir, hashed));
+  return hashed;
+}
 
 const site = join(import.meta.dirname, "..");
 const output = join(site, "dist");
@@ -46,7 +59,7 @@ const template = await readFile(join(site, "index.html"), "utf8");
 const marker = "<!-- resume-list -->";
 if (template.split(marker).length !== 2) throw new Error("Expected one resume list marker");
 if (template.split("<!-- social-meta -->").length !== 2) throw new Error("Expected one social meta marker");
-const index = template
+let page = template
   .replace(marker, () => renderResumes(resumes))
   .replace("<!-- social-meta -->", () => renderSocialMeta(brand))
   .replace("<!-- build-year -->", String(new Date().getUTCFullYear()));
@@ -69,10 +82,8 @@ await mkdir(staging);
 try {
   await cp(publicDir, staging, { recursive: true });
   await copyLicenses();
-  await writeFile(join(staging, "index.html"), index);
-  for (const filename of ["site.css", "albums.json"]) {
-    await copyFile(join(site, filename), join(staging, filename));
-  }
+  await copyFile(join(site, "site.css"), join(staging, "site.css"));
+  await copyFile(join(site, "albums.json"), join(staging, "albums.json"));
   for (const [name, format] of [["site", "esm"], ["theme-init", "iife"]] as const) {
     await build({
       entryPoints: [join(site, "src", `${name}.ts`)],
@@ -84,6 +95,11 @@ try {
       legalComments: "linked",
     });
   }
+  for (const [file, reference] of [["site.css", 'href="site.css"'], ["theme-init.js", 'src="theme-init.js"'], ["site.js", 'src="site.js"']] as const) {
+    const hashed = await fingerprint(staging, file);
+    page = page.replace(reference, reference.replace(file, hashed));
+  }
+  await writeFile(join(staging, "index.html"), page);
   await rm(output, { recursive: true, force: true });
   await rename(staging, output);
 } finally {

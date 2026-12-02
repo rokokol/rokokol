@@ -2,6 +2,34 @@ import { expect, test } from "@playwright/test";
 import corpus from "../public/assets/corpus.json" with { type: "json" };
 import resumes from "../resumes.json" with { type: "json" };
 
+test("keeps the album shelf quiet until albums.json arrives", async ({ page }) => {
+  let release = (): void => {};
+  const arrived = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/albums.json", async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  await page.goto("./#gallery");
+  const shelf = page.locator("#albums");
+  await expect(shelf).toBeEmpty();
+  await expect(page.getByText("albums.json рядом со страницей не открылся")).toHaveCount(0);
+  release();
+  await expect(page.getByRole("button", { name: "открыть папку sayonara" })).toBeVisible();
+});
+
+test("names the failure when albums.json does not answer", async ({ page }) => {
+  await page.route("**/albums.json", (route) => route.fulfill({ status: 500, body: "nope" }));
+  await page.goto("./#gallery");
+  await expect(page.getByText("альбомы не прочитались")).toBeVisible();
+});
+
+test("asks for a bundle whose name carries its content", async ({ page }) => {
+  await page.goto("./");
+  const bundles = await page.locator("script[type=module], script[src^=theme-init], link[rel=stylesheet][href^=site]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("src") ?? node.getAttribute("href")));
+  expect(bundles.length).toBe(3);
+  for (const name of bundles) expect(name).toMatch(/^(site|theme-init)\.[0-9a-f]{8}\.(js|css)$/);
+});
+
 test("describes the site to a link preview and serves its banner", async ({ page }) => {
   await page.goto("./");
   await expect(page).toHaveTitle("rokokol.art — Гик (фрик) и энтузиаст (в прайме)");
