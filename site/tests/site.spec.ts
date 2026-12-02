@@ -6,7 +6,7 @@ test("describes the site to a link preview and serves its banner", async ({ page
   await page.goto("./");
   await expect(page).toHaveTitle("rokokol.art — Гик (фрик) и энтузиаст (в прайме)");
   const meta = (property: string) => page.locator(`meta[property="${property}"], meta[name="${property}"]`);
-  await expect(meta("description")).toHaveAttribute("content", /Личный сайт/);
+  await expect(meta("description")).toHaveAttribute("content", "Тут я оставляю всякие нишевые штуки, проекты и просто делюсь всячиной");
   await expect(meta("og:image")).toHaveAttribute("content", /^https:\/\/rokokol\.art\/assets\/banner\.png$/);
   await expect(meta("og:image:width")).toHaveAttribute("content", "1200");
   await expect(meta("og:image:height")).toHaveAttribute("content", "630");
