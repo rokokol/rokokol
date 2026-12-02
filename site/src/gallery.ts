@@ -517,10 +517,25 @@ function updatePager(): void {
   });
 }
 
+// Only the sheet on screen takes focus and speech: an off-screen one keeps its buttons
+// in the tab order otherwise, and the browser scrolls the hidden strip to reach them
+function markSheets(): void {
+  [...strip.children].forEach((sheet, index) => {
+    if (index === page) {
+      sheet.removeAttribute("inert");
+      sheet.removeAttribute("aria-hidden");
+      return;
+    }
+    sheet.setAttribute("inert", "");
+    sheet.setAttribute("aria-hidden", "true");
+  });
+}
+
 function goToPage(next: number): void {
   const total = strip.children.length || 1;
   page = Math.max(0, Math.min(total - 1, next));
   board.style.setProperty("--page", String(page));
+  markSheets();
   updatePager();
 }
 
@@ -595,6 +610,7 @@ function buildBoard(): void {
 
   layoutBoard();
   renderDots();
+  markSheets();
   updatePager();
 }
 
@@ -777,6 +793,7 @@ const viewerNext = element("viewer-next", HTMLButtonElement);
 const viewerClose = element("viewer-close", HTMLButtonElement);
 
 let viewerIndex = -1;
+let imageRequest = 0;
 let viewerPushed = false;
 let viewerOpener: Element | null = null;
 
@@ -897,16 +914,27 @@ function fillViewer(index: number): void {
   viewerImage.hidden = Boolean(format);
 
   if (format) {
+    imageRequest += 1;
     void showText(viewerDownload.href, format);
   } else {
     textRequest?.abort();
     viewerText.replaceChildren();
     const src = viewOf(album, photo.file);
     if (viewerImage.getAttribute("src") !== src) {
+      // The element keeps showing the old frame until the new one decodes, so it stays
+      // invisible in the meantime; otherwise the picture lags behind its own caption
+      imageRequest += 1;
+      const request = imageRequest;
       viewerImage.classList.remove("is-in");
+      viewerImage.classList.add("is-loading");
       viewerImage.src = src;
-      void viewerImage.getBoundingClientRect();
-      viewerImage.classList.add("is-in");
+      const reveal = (): void => {
+        if (request !== imageRequest) return;
+        viewerImage.classList.remove("is-loading");
+        void viewerImage.getBoundingClientRect();
+        viewerImage.classList.add("is-in");
+      };
+      viewerImage.decode().then(reveal, reveal);
     }
     viewerImage.alt = photo.title || photo.file;
   }

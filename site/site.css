@@ -1338,6 +1338,10 @@ body.no-scroll {
   rotate: -0.3deg;
 }
 
+.viewer-image.is-loading {
+  visibility: hidden;
+}
+
 .viewer-image[hidden],
 .viewer-text[hidden] {
   display: none;
@@ -1598,7 +1602,8 @@ body.no-scroll {
 
 .foot-signature {
   margin: 0;
-  color: var(--ddlc-ink);
+  /* ink is a fixed dark colour, so the text token is the one that follows the theme */
+  color: var(--ddlc-text);
   font-size: 19px;
   line-height: 1.4;
 }

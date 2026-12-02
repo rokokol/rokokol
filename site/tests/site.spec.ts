@@ -95,6 +95,86 @@ test("opens the album and a photo, then closes the viewer with Escape", async ({
   await expect(page).toHaveURL(/#gallery\/sayonara$/);
 });
 
+test("keeps off-screen board sheets out of the tab order", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#gallery/sayonara");
+  const board = page.getByRole("group", { name: "работы в альбоме" });
+  const sheets = board.locator(".board-page");
+  await expect(sheets.nth(1)).toHaveCount(1);
+  await expect(sheets.nth(1)).toHaveAttribute("inert", "");
+  await expect(sheets.nth(1)).toHaveAttribute("aria-hidden", "true");
+  await expect(sheets.first()).not.toHaveAttribute("inert", "");
+
+  await board.locator(".photo").first().focus();
+  const visited: (number | null)[] = [];
+  for (let step = 0; step < 9; step += 1) {
+    await page.keyboard.press("Tab");
+    visited.push(await page.evaluate(() => {
+      const sheet = document.activeElement?.closest(".board-page");
+      return sheet instanceof Element ? [...document.querySelectorAll(".board-page")].indexOf(sheet) : null;
+    }));
+  }
+  expect(visited.filter((index) => index !== null && index > 0)).toEqual([]);
+  expect(await board.evaluate((node) => node.scrollLeft)).toBe(0);
+});
+
+test("never shows the previous frame while the next one loads", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Theme: system/ }).click();
+  await page.getByRole("button", { name: /Theme: light/ }).click();
+  const footer = page.getByRole("contentinfo");
+  // Canvas reads whatever colour syntax the browser computes, alpha included
+  const contrast = await footer.locator(".foot-signature").evaluate((node) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is missing");
+    const paint = (colours: string[]): number[] => {
+      for (const colour of colours) {
+        context.fillStyle = colour;
+        context.fillRect(0, 0, 1, 1);
+      }
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const luminance = ([r = 0, g = 0, b = 0]: number[]): number => {
+      const channel = (value: number): number => {
+        const scaled = value / 255;
+        return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    };
+    const footer = node.closest("footer") ?? node;
+    const backdrop = paint([
+      getComputedStyle(document.body).backgroundColor,
+      getComputedStyle(footer).backgroundColor,
+    ]);
+    const own = paint([getComputedStyle(node).color]);
+    const low = Math.min(luminance(own), luminance(backdrop));
+    const high = Math.max(luminance(own), luminance(backdrop));
+    return (high + 0.05) / (low + 0.05);
+  });
+  expect(contrast).toBeGreaterThan(4.5);
+
+  await page.goto("./#gallery/sayonara");
+  await page.getByRole("group", { name: "работы в альбоме" }).getByRole("button").first().click();
+  const viewer = page.getByRole("dialog");
+  const image = viewer.locator("#viewer-image");
+  await expect(image).toBeVisible();
+  const first = await image.getAttribute("src");
+
+  await page.route("**/view/**", async (route) => {
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await route.continue();
+  });
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator("#viewer-title")).not.toBeEmpty();
+  await expect(image).toHaveClass(/is-loading/);
+  expect(await image.getAttribute("src")).not.toBe(first);
+  await expect(image).not.toHaveClass(/is-loading/, { timeout: 5000 });
+  expect(await image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("stops collage parallax when a fast upward scroll reaches the top", async ({ page }) => {
   await page.setViewportSize({ width: 1702, height: 950 });
   await page.addInitScript(() => { Math.random = () => 0.1; });
