@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Banner</title>
+  <style>
+    @font-face {
+      font-family: "Mya Nunito";
+      src: url("../public/assets/MyaNunito.woff2") format("woff2");
+      font-weight: 200 800;
+    }
+
+    @font-face {
+      font-family: "Departure Mono";
+      src: url("../public/assets/DepartureMono-Regular.woff2") format("woff2");
+    }
+
+    :root {
+      --paper: #ffffff;
+      --dot: #ffdbf0;
+      --blush: #ffbde1;
+      --pink: #dd77bb;
+      --plum: #bb5599;
+      --ink: #222222;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background-color: var(--paper);
+      background-image: radial-gradient(circle, var(--dot) 2.4px, transparent 2.5px);
+      background-size: 34px 34px;
+      color: var(--ink);
+      font-family: "Mya Nunito", system-ui, sans-serif;
+    }
+
+    .frame {
+      position: absolute;
+      inset: 34px;
+      border: 3px solid var(--ink);
+      background: color-mix(in srgb, var(--paper) 88%, var(--blush));
+      box-shadow: 12px 14px 0 var(--blush);
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      align-items: center;
+      gap: 24px;
+      padding: 44px 54px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: "Departure Mono", monospace;
+      font-size: 34px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand svg { width: 62px; height: 62px; }
+
+    h1 {
+      margin: 30px 0 0;
+      font-size: 58px;
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      max-width: 660px;
+      text-wrap: balance;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--plum);
+    }
+
+    .rule {
+      width: 168px;
+      height: 10px;
+      margin-top: 34px;
+      background: var(--pink);
+    }
+
+    .prints {
+      position: relative;
+      height: 430px;
+    }
+
+    .print {
+      position: absolute;
+      width: 226px;
+      padding: 8px 8px 26px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 7px 0 color-mix(in srgb, #361b39 55%, transparent);
+    }
+
+    .print img {
+      display: block;
+      width: 100%;
+      height: 232px;
+      object-fit: cover;
+      border: 1px solid #dadada;
+    }
+
+    .print figcaption {
+      padding-top: 7px;
+      text-align: center;
+      font-family: "Departure Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .print:nth-child(1) { top: 18px; left: 4px; rotate: -5deg; }
+    .print:nth-child(2) { top: 106px; left: 196px; rotate: 4deg; z-index: 2; }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+    <div>
+      <div class="brand">
+        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+          <rect width="16" height="16" fill="#222222" />
+          <g fill="#dd77bb">
+            <rect x="1" y="12" width="2" height="4" /><rect x="3" y="8" width="2" height="4" />
+            <rect x="5" y="4" width="2" height="4" /><rect x="7" y="0" width="2" height="4" />
+          </g>
+          <g fill="#ffbde1">
+            <rect x="7" y="12" width="2" height="4" /><rect x="9" y="8" width="2" height="4" />
+            <rect x="11" y="4" width="2" height="4" /><rect x="13" y="0" width="2" height="4" />
+          </g>
+        </svg>
+        rokokol.art
+      </div>
+      <h1><em>Гик</em> (фрик) и энтузиаст (в прайме)</h1>
+      <div class="rule"></div>
+    </div>
+    <div class="prints">
+      <figure class="print"><img src="../public/assets/gallery/sayonara/thumb/sayori-first.jpg" alt="" /><figcaption>sayonara</figcaption></figure>
+      <figure class="print"><img src="../public/assets/gallery/sayonara/thumb/sayori-night.jpg" alt="" /><figcaption>haze</figcaption></figure>
+    </div>
+  </div>
+</body>
+
+</html>

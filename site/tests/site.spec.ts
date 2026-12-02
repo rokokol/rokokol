@@ -2,6 +2,24 @@ import { expect, test } from "@playwright/test";
 import corpus from "../public/assets/corpus.json" with { type: "json" };
 import resumes from "../resumes.json" with { type: "json" };
 
+test("describes the site to a link preview and serves its banner", async ({ page }) => {
+  await page.goto("./");
+  await expect(page).toHaveTitle("rokokol.art — Гик (фрик) и энтузиаст (в прайме)");
+  const meta = (property: string) => page.locator(`meta[property="${property}"], meta[name="${property}"]`);
+  await expect(meta("description")).toHaveAttribute("content", /Личный сайт/);
+  await expect(meta("og:image")).toHaveAttribute("content", /^https:\/\/rokokol\.art\/assets\/banner\.png$/);
+  await expect(meta("og:image:width")).toHaveAttribute("content", "1200");
+  await expect(meta("og:image:height")).toHaveAttribute("content", "630");
+  await expect(page.locator("head")).not.toContainText(/рототип/);
+
+  const image = await page.request.get("assets/banner.png");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
+  const bytes = await image.body();
+  expect(bytes.readUInt32BE(16)).toBe(1200);
+  expect(bytes.readUInt32BE(20)).toBe(630);
+});
+
 test("lists the resume and serves its PDF without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
   try {

@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { build } from "esbuild";
 import { z } from "zod";
 import albumsData from "../albums.json" with { type: "json" };
+import brandData from "../brand.json" with { type: "json" };
 import lock from "../package-lock.json" with { type: "json" };
 import projectsData from "../projects.json" with { type: "json" };
 import resumesData from "../resumes.json" with { type: "json" };
 import { referencedAssets } from "./assets.ts";
+import { bannerPath, parseBrand, renderSocialMeta } from "./brand.ts";
 import { parseAlbums, parseProjects } from "./catalog.ts";
 import { parseResumes, renderResumes, resumePath } from "./resumes.ts";
 
@@ -32,11 +34,21 @@ for (const path of resumeFiles) {
   await file.read(header);
   if (header.toString() !== "%PDF-") throw new Error(`Not a PDF: ${path}`);
 }
+const brand = parseBrand(brandData);
+const banner = await readFile(join(publicDir, bannerPath())).catch(() => {
+  throw new Error(`Missing ${bannerPath()}: run npm run banner`);
+});
+const [bannerWidth, bannerHeight] = [16, 20].map((offset) => banner.readUInt32BE(offset));
+if (bannerWidth !== 1200 || bannerHeight !== 630) {
+  throw new Error(`${bannerPath()} is ${String(bannerWidth)}×${String(bannerHeight)}, not 1200×630`);
+}
 const template = await readFile(join(site, "index.html"), "utf8");
 const marker = "<!-- resume-list -->";
 if (template.split(marker).length !== 2) throw new Error("Expected one resume list marker");
+if (template.split("<!-- social-meta -->").length !== 2) throw new Error("Expected one social meta marker");
 const index = template
   .replace(marker, () => renderResumes(resumes))
+  .replace("<!-- social-meta -->", () => renderSocialMeta(brand))
   .replace("<!-- build-year -->", String(new Date().getUTCFullYear()));
 
 async function copyLicenses(): Promise<void> {
