@@ -11,7 +11,7 @@ test("keeps the album shelf quiet until albums.json arrives", async ({ page }) =
   });
   await page.goto("./#gallery");
   const shelf = page.locator("#albums");
-  await expect(shelf).toBeEmpty();
+  await expect(shelf).toHaveText("открываю папки…");
   await expect(page.getByText("albums.json рядом со страницей не открылся")).toHaveCount(0);
   release();
   await expect(page.getByRole("button", { name: "открыть папку sayonara" })).toBeVisible();

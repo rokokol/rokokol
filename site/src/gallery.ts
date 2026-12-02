@@ -81,7 +81,7 @@ function threePrints(photos: readonly AlbumEntry[]): AlbumEntry[] {
 
 function renderAlbums(): void {
   if (albumsState === "loading") {
-    albumGrid.replaceChildren();
+    albumGrid.innerHTML = '<p class="note">открываю папки…</p>';
     return;
   }
   if (!ALBUMS.length) {
