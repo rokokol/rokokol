@@ -1,0 +1,1734 @@
+@font-face {
+  font-family: "Mya Nunito";
+  src: url("assets/MyaNunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mya Nunito";
+  src: url("assets/MyaNunito-Italic.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --s-measure: 62ch;
+  --s-ink-line: color-mix(in srgb, var(--ddlc-ink) 22%, transparent);
+  --s-paper-shadow: 0.45rem 0.5rem 0 var(--ddlc-blush);
+  --s-tape: color-mix(in srgb, var(--ddlc-blush) 72%, transparent);
+  --s-folder: color-mix(in srgb, var(--ddlc-sayori) 34%, var(--ddlc-paper));
+  --s-folder-lid: color-mix(in srgb, var(--ddlc-sayori) 52%, var(--ddlc-paper));
+  --s-mono: var(--ddlc-font-data);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ddlc-ground);
+  color: var(--ddlc-text);
+  font: 400 17px/1.6 var(--ddlc-font-prose);
+  overflow-x: hidden;
+}
+
+/* The foot sits at the bottom of the window even when a tab holds little: the main
+   column takes the slack, so every tab ends the same way */
+main {
+  flex: 1 0 auto;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -60% -60% -60% -60%;
+  z-index: 0;
+  background-image: radial-gradient(circle, var(--ddlc-dots) 1.6px, transparent 1.7px);
+  background-size: 26px 26px;
+  opacity: 0.45;
+  animation: drift 90s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(26px, 26px, 0);
+  }
+}
+
+.cloud {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- bar ---------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 400 20px/1 var(--s-mono);
+  letter-spacing: 0.02em;
+}
+
+/* The mark is a pixel tile: two slashes of the same typeface the name is set in. The tile
+   inverts with the theme, so the mark stays one object on either ground */
+.brand-mark {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.brand-mark .mark-ground {
+  fill: light-dark(var(--ddlc-ink), var(--ddlc-pink));
+}
+
+.brand-mark .mark-one {
+  fill: light-dark(var(--ddlc-pink), var(--ddlc-ink));
+}
+
+.brand-mark .mark-two {
+  fill: light-dark(var(--ddlc-blush), var(--ddlc-paper));
+}
+
+.brand:hover {
+  color: var(--ddlc-accent);
+}
+
+.tabs button {
+  font: 400 13px/1 var(--s-mono);
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+
+.icon-button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ---------- views ---------- */
+
+.view {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 30px var(--ddlc-gap) 64px;
+}
+
+.section-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 44px 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ddlc-line);
+}
+
+.section-head:first-child {
+  margin-top: 6px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font: 400 30px/1 var(--s-mono);
+  letter-spacing: -0.01em;
+  color: var(--ddlc-text);
+}
+
+.section-head h2::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.35em;
+  translate: 0 -0.06em;
+  background: var(--ddlc-accent);
+}
+
+.note {
+  margin: 0;
+  color: var(--ddlc-muted);
+  font-size: 14px;
+}
+
+/* ---------- обо мне ---------- */
+
+.view-me {
+  position: relative;
+  min-height: 200vh;
+  padding-bottom: 28px;
+}
+
+@property --collage-tilt-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --collage-tilt-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.me-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  --collage-tilt-x: 0;
+  --collage-tilt-y: 0;
+  transition: --collage-tilt-x 0.28s cubic-bezier(0.2, 0.8, 0.3, 1),
+    --collage-tilt-y 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.me-stage .panel {
+  pointer-events: auto;
+}
+
+.flow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.78;
+  pointer-events: none;
+  /* The pictures cover the text, so a blend mode here only tinted it over the page
+     background: it cost a full repaint of the layer on every scroll step */
+  will-change: transform;
+}
+
+.flow-back span {
+  color: var(--ddlc-text);
+}
+
+.flow-back {
+  top: 0;
+  bottom: 0;
+}
+
+.flow span {
+  position: absolute;
+  white-space: pre;
+  color: var(--ddlc-muted);
+}
+
+.panels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  container-type: size;
+  will-change: transform;
+}
+
+.panel {
+  position: absolute;
+  /* The scatter keeps the margin: a bound here would stop the frame while the page moves */
+  left: var(--panel-x);
+  top: var(--panel-y);
+  width: var(--panel-width);
+  transform: translate3d(
+    calc(var(--collage-tilt-x) * var(--d) * 10px),
+    calc(var(--collage-tilt-y) * var(--d) * 10px + var(--scroll-shift, 0) * var(--speed, 0.68) * 1px),
+    0
+  );
+  will-change: transform;
+}
+
+.panel:hover {
+  z-index: 60;
+}
+
+.panel-inner {
+  display: block;
+  position: relative;
+  margin: 0;
+  padding: 5px 5px 0;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--ddlc-yuri-shadow) 65%, transparent);
+  rotate: var(--rot, 0deg);
+  cursor: grab;
+  animation:
+    pop-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) var(--delay, 0s) backwards,
+    bob var(--bob, 4.5s) calc(var(--delay, 0s) + 0.5s) ease-in-out infinite alternate;
+  transition: scale 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), rotate 0.25s ease, box-shadow 0.25s ease;
+}
+
+.panel:hover .panel-inner,
+.panel:focus-within .panel-inner {
+  scale: 1.06;
+  rotate: 0deg;
+  box-shadow: 8px 10px 0 var(--ddlc-plum);
+  z-index: 5;
+}
+
+.panel-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--s-ink-line);
+  filter: saturate(0.94);
+}
+
+.panel-cap {
+  display: block;
+  padding: 3px 1px 4px;
+  color: var(--ddlc-ink);
+  font: 400 9px/1.2 var(--s-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes pop-in {
+  from {
+    scale: 0.55;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes bob {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+
+/* ---------- карточка ---------- */
+
+.me-card {
+  position: sticky;
+  top: var(--card-top, 24px);
+  z-index: 3;
+  max-width: 760px;
+  margin: 6vh auto 0;
+  padding: 30px 38px 28px;
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow: var(--s-paper-shadow);
+  rotate: 0.35deg;
+}
+
+.me-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -2.5deg;
+  background: var(--s-tape);
+}
+
+.me-card h1 {
+  margin: 16px 0 2px;
+  font: 400 34px/1.1 var(--s-mono);
+  letter-spacing: -0.01em;
+}
+
+.me-card h2 {
+  margin: 22px 0 8px;
+  font: 400 12px/1 var(--s-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ddlc-plum);
+}
+
+.me-card .tagline {
+  margin: 0 0 12px;
+  color: var(--ddlc-plum);
+  font-size: 14px;
+}
+
+.me-card .prose {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ddlc-ink);
+  text-wrap: pretty;
+}
+
+.me-photo {
+  position: relative;
+  width: 178px;
+  margin: 0 auto;
+  padding: 6px 6px 24px;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  rotate: -2.4deg;
+  box-shadow: 4px 5px 0 var(--ddlc-blush);
+}
+
+.me-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--s-ink-line);
+}
+
+.stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  color: var(--ddlc-plum);
+  font: 400 9px/1 var(--s-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 13px/1.4 var(--s-mono);
+}
+
+.links a {
+  color: color-mix(in srgb, var(--ddlc-plum) 58%, var(--ddlc-ink));
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--ddlc-plum) 35%, transparent);
+}
+
+.links a:hover {
+  color: var(--ddlc-plum);
+  border-bottom-color: currentColor;
+}
+
+.links a {
+  transition: color 0.15s ease;
+}
+
+.resume-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--ddlc-blush);
+}
+
+.resume-section h2:first-child {
+  margin-top: 0;
+}
+
+.resume-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-list li {
+  min-width: 0;
+}
+
+/* Each resume takes the full width of the card, so the list reads as one column */
+.resume-list .button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.resume-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resume-format {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 8px;
+  font: 400 11px/1 var(--s-mono);
+}
+
+/* ---------- проекты ---------- */
+
+/* A section of projects is one wall: twelve columns, and rows one pixel tall, so a card
+   takes exactly the rows its own height needs and the next card rises into the space a
+   shorter one left. A row of fixed height cannot do that here, because the cards run from
+   116 to 545 px: such a row either stretches a short card into empty space or leaves the
+   difference as a hole beside it. site.js writes the row span, the one thing a grid
+   cannot measure for itself */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 1px;
+  grid-auto-flow: row dense;
+  column-gap: 16px;
+  row-gap: 0;
+  align-items: start;
+}
+
+.wall > * {
+  grid-column: span var(--card-span, 4);
+}
+
+/* A card that leads its section takes the whole width, and sets its picture beside its
+   words instead of above them */
+.wall > .lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 24px;
+}
+
+.wall > .lead > .thumb {
+  grid-column: 1;
+  aspect-ratio: 2 / 1;
+}
+
+.wall > .lead > .card-body {
+  grid-column: 2;
+}
+
+/* The strip of dokis closes the ddlc wall instead of taking a cell of it */
+.wall > .dokis {
+  grid-column: 1 / -1;
+}
+
+/* Four cards make one shelf, so the widest column count leaves no band of empty space
+   at the foot of the section */
+#obsidian-grid {
+  --card-span: 3;
+}
+
+/* The largest projects get two columns, so their pictures read as pictures and not as
+   another row of the same tiles as everywhere else */
+#big-grid {
+  --card-span: 6;
+}
+
+@media (max-width: 1000px) {
+  .wall > * {
+    grid-column: span 6;
+  }
+
+  .wall > .lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .wall > .lead > .card-body {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .wall > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The tilt that makes a wall read as paper pinned up rather than a table of squares */
+@media (min-width: 760px) {
+  .wall > .small-card:nth-child(odd) {
+    rotate: -0.35deg;
+  }
+
+  .wall > .small-card:nth-child(even) {
+    rotate: 0.3deg;
+  }
+
+  .wall > .big-card:nth-child(odd) {
+    rotate: -0.5deg;
+  }
+
+  .wall > .big-card:nth-child(even) {
+    rotate: 0.45deg;
+  }
+
+  .wall > :is(.small-card, .big-card):hover,
+  .wall > :is(.small-card, .big-card):focus-visible {
+    rotate: 0deg;
+  }
+}
+
+
+.big-card,
+.small-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  background: var(--ddlc-panel);
+  border: 2px solid var(--ddlc-line);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ddlc-yuri) 45%, transparent);
+  color: var(--ddlc-text);
+  text-decoration: none;
+  transition: translate 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, rotate 0.18s ease;
+}
+
+.big-card:hover,
+.big-card:focus-visible,
+.small-card:hover,
+.small-card:focus-visible {
+  translate: -2px -2px;
+  border-color: var(--ddlc-accent);
+  box-shadow: 6px 6px 0 var(--ddlc-accent);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--ddlc-code-ground);
+  border: 2px solid var(--s-ink-line);
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--ddlc-code-ground);
+}
+
+.thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--ddlc-code-ground);
+}
+
+.thumb-mono {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.1em;
+  font: 400 clamp(64px, 13vw, 148px) / 0.9 var(--s-mono);
+  letter-spacing: -0.04em;
+  color: var(--ddlc-paper);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, color-mix(in srgb, var(--ddlc-paper) 8%, transparent) 9px 10px),
+    var(--ddlc-base02);
+}
+
+.thumb-mono::after {
+  content: attr(data-label);
+  display: block;
+  margin-top: 0.35em;
+  color: color-mix(in srgb, var(--ddlc-paper) 62%, transparent);
+  font: 400 11px/1 var(--s-mono);
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+}
+
+.thumb-mono[data-kind="sayori"] {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 9px, color-mix(in srgb, var(--ddlc-paper) 8%, transparent) 9px 10px),
+    var(--ddlc-sayori);
+  color: var(--ddlc-ink);
+}
+
+.shots {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.shot {
+  display: block;
+  width: 88px;
+  padding: 4px 4px 14px;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow: 3px 4px 0 var(--ddlc-blush);
+  rotate: var(--rot, 0deg);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--s-ink-line);
+}
+
+.shot.shot-in {
+  animation: shot-in 0.55s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes shot-in {
+  from {
+    scale: 0.8;
+    rotate: calc(var(--rot, 0deg) - 7deg);
+  }
+  to {
+    scale: 1;
+    rotate: var(--rot, 0deg);
+  }
+}
+
+.big-card h3 {
+  margin: 0;
+  font: 400 19px/1.2 var(--s-mono);
+  letter-spacing: -0.01em;
+}
+
+/* A card that spans half the width or more carries a larger title, so a wide wall keeps
+   the voice of its section instead of reading as an enlarged thumbnail */
+#big-grid .big-card h3,
+.wall > .lead h3 {
+  font-size: 23px;
+}
+
+#big-grid .big-card p,
+.wall > .lead p {
+  font-size: 15px;
+}
+
+/* The words of a big card, apart from its picture: the column keeps the tags at the foot
+   of the card, and a wide card can set the two side by side */
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.big-card p,
+.small-card p {
+  margin: 0;
+  color: var(--ddlc-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.card-note {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--ddlc-accent);
+  color: var(--ddlc-accent) !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+}
+
+.small-card {
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.small-card .thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.tape {
+  position: absolute;
+  right: -16px;
+  top: -22px;
+  z-index: 4;
+  width: 96px;
+  padding: 4px 4px 14px;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow: 3px 4px 0 var(--ddlc-blush);
+  rotate: 7deg;
+  pointer-events: none;
+}
+
+.tape img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--s-ink-line);
+}
+
+.small-card h3 {
+  margin: 0;
+  font: 400 15px/1.25 var(--s-mono);
+}
+
+.small-card p {
+  font-size: 13px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 2px 6px;
+  border: 1px solid var(--ddlc-line);
+  color: var(--ddlc-muted);
+  font: 400 10px/1.4 var(--s-mono);
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+.tags li[data-hot] {
+  border-color: var(--ddlc-accent);
+  color: var(--ddlc-accent);
+}
+
+/* ---------- галерея: папки ---------- */
+
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 300px));
+  gap: 48px 46px;
+  justify-content: start;
+  padding: 6px 4px 20px;
+}
+
+.folder {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3.5;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ddlc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  rotate: -0.7deg;
+  transition: rotate 0.22s ease, translate 0.22s ease;
+}
+
+.folder:nth-child(even) {
+  rotate: 0.7deg;
+}
+
+.folder:hover,
+.folder:focus-visible {
+  rotate: 0deg;
+  translate: 0 -5px;
+}
+
+.folder:focus-visible {
+  outline: 3px solid var(--ddlc-plum);
+  outline-offset: 5px;
+}
+
+/* the back sheet, with the file number on its tab */
+.folder-back {
+  position: absolute;
+  inset: 14px 0 0;
+  background: var(--s-folder);
+  border: 2px solid var(--ddlc-ink);
+  border-radius: 3px 7px 7px;
+  box-shadow: 5px 6px 0 var(--ddlc-blush);
+  transition: box-shadow 0.22s ease;
+}
+
+.folder:hover .folder-back,
+.folder:focus-visible .folder-back {
+  box-shadow: 7px 9px 0 var(--ddlc-plum);
+}
+
+/* The tab is cut from the same stock as the back sheet and lies on it, under the
+   picture: the number belongs to the folder, never on top of the print */
+.folder-tab {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 11px;
+  background: var(--s-folder);
+  border: 2px solid var(--ddlc-ink);
+  border-bottom: 0;
+  border-radius: 6px 8px 0 0;
+  font: 400 10px/1 var(--s-mono);
+  letter-spacing: 0.16em;
+}
+
+/* The pocket holds three prints of the album, fanned by a paper edge each. Every print
+   keeps its own proportion: the widest lies in front and sets the shape of the pocket, so
+   the frame never crops a picture. The lift on hover stops at the tab */
+.folder-photo {
+  position: absolute;
+  top: 36px;
+  bottom: 30%;
+  left: 50%;
+  max-width: 82%;
+  aspect-ratio: var(--cover, 1);
+  translate: -50% 0;
+  z-index: 2;
+  rotate: -1.5deg;
+  transition: translate 0.25s ease, rotate 0.25s ease;
+}
+
+.folder-photo > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  object-fit: cover;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+}
+
+/* The two prints behind the front one lie in different directions — one higher and to the
+   right, the other lower and to the left, each with its own tilt — so the stack shows paper
+   on three sides and reads as a pile, not as one sheet slid sideways */
+.folder-photo > :nth-child(1) {
+  right: -16px;
+  left: auto;
+  translate: 0 -8px;
+  rotate: 4.5deg;
+  z-index: 1;
+}
+
+.folder-photo > :nth-child(2) {
+  left: -14px;
+  right: auto;
+  translate: 0 6px;
+  rotate: -3.5deg;
+  z-index: 2;
+}
+
+.folder-photo > :last-child {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  translate: 0 0;
+  rotate: 0deg;
+  z-index: 3;
+}
+
+.folder-photo > :only-child {
+  translate: 0 0;
+  rotate: 0deg;
+}
+
+.folder:hover .folder-photo,
+.folder:focus-visible .folder-photo {
+  translate: -50% -8px;
+  rotate: -0.3deg;
+}
+
+.folder.is-empty .folder-photo {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ddlc-paper) 0 8px,
+    color-mix(in srgb, var(--ddlc-blush) 45%, var(--ddlc-paper)) 8px 9px
+  );
+  border: 2px solid var(--ddlc-ink);
+}
+
+.folder-front {
+  position: absolute;
+  inset: 68% 2% 2%;
+  z-index: 4;
+  display: flex;
+  padding: 5px 7% 0;
+  background: var(--s-folder-lid);
+  border: 2px solid var(--ddlc-ink);
+  border-radius: 3px 3px 7px 7px;
+  box-shadow: 0 -6px 12px rgb(34 34 34 / 0.12);
+  transition: translate 0.22s ease;
+}
+
+.folder:hover .folder-front,
+.folder:focus-visible .folder-front {
+  translate: 0 6px;
+}
+
+.folder-label {
+  display: block;
+  align-self: flex-start;
+  width: 100%;
+  padding: 7px 10px 8px;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  rotate: -0.7deg;
+  box-shadow: 2px 2px 0 var(--s-folder);
+}
+
+.folder-label strong {
+  display: block;
+  overflow: hidden;
+  font: 400 16px/1.2 var(--s-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-label em {
+  display: block;
+  margin-top: 2px;
+  color: var(--ddlc-muted);
+  font: 400 11px/1.2 var(--s-mono);
+  font-style: normal;
+}
+
+.album-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 4px 0 16px;
+}
+
+.album-head h2 {
+  margin: 0;
+  font: 400 26px/1 var(--s-mono);
+}
+
+.album-head .note {
+  flex: 1 1 260px;
+  margin: 0;
+  max-width: 54ch;
+  color: var(--ddlc-muted);
+  font: 400 12px/1.5 var(--s-mono);
+}
+
+.album-back {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font: 400 12px/1 var(--s-mono);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.board-arrow {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--ddlc-ink);
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  font: 400 16px/1 var(--s-mono);
+  box-shadow: 2px 2px 0 var(--ddlc-ink);
+  cursor: pointer;
+}
+
+.board-arrow:hover:not(:disabled) {
+  border-color: var(--ddlc-plum);
+  color: var(--ddlc-plum);
+  box-shadow: 2px 2px 0 var(--ddlc-plum);
+}
+
+.board-arrow:active:not(:disabled) {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+
+.board-arrow:disabled {
+  opacity: 0.3;
+  box-shadow: none;
+  cursor: default;
+}
+
+.pager-count {
+  min-width: 64px;
+  color: var(--ddlc-muted);
+  font: 400 12px/1 var(--s-mono);
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* The album column is half again as wide as the board is tall, the shape of two prints
+   across and two down, so a full sheet holds its pictures instead of drowning them */
+#album-view {
+  max-width: calc(clamp(380px, 64vh, 600px) * 1.5);
+  margin: 0 auto;
+}
+
+/* the board: one sheet per screen, the strip slides and snaps to a sheet */
+.board {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 64vh, 600px);
+  margin: 0 auto;
+  overflow: hidden;
+  background-color: #c89a5f;
+  background-image: url("assets/osb.jpg");
+  background-size: 420px 420px;
+  border: 2px solid rgb(74 50 22 / 0.55);
+  box-shadow:
+    inset 0 0 90px rgb(90 55 20 / 0.45),
+    6px 7px 0 var(--ddlc-blush);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board.is-dragging {
+  cursor: grabbing;
+}
+
+.board-strip {
+  display: flex;
+  height: 100%;
+  transform: translate3d(calc(var(--page, 0) * -100% + var(--drag, 0px)), 0, 0);
+  transition: transform 0.46s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.board.is-dragging .board-strip {
+  transition: none;
+}
+
+.board-page {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.board-page.is-empty {
+  display: grid;
+  place-items: center;
+}
+
+.board-page.is-empty p {
+  margin: 0;
+  color: #4a3418;
+  font: 700 13px/1.4 "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+
+.board .photo {
+  position: absolute;
+  display: block;
+  padding: 5px 5px 19px;
+  background: var(--ddlc-paper);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow:
+    3px 5px 0 rgb(74 50 22 / 0.4),
+    0 10px 18px rgb(74 50 22 / 0.22);
+  rotate: var(--rot, 0deg);
+  cursor: zoom-in;
+  transition: rotate 0.2s ease, scale 0.2s ease, box-shadow 0.2s ease;
+}
+
+.board .photo img,
+.board .gallery-text-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid var(--s-ink-line);
+  pointer-events: none;
+}
+
+.gallery-text-preview,
+.board .gallery-text-preview {
+  display: grid;
+  place-content: center;
+  gap: 0.25em;
+  padding: 0.35em;
+  overflow: hidden;
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.folder-photo .gallery-text-preview {
+  aspect-ratio: 3 / 2;
+}
+
+.board .gallery-text-preview {
+  position: relative;
+  place-content: normal;
+  place-items: center;
+  padding: 0;
+}
+
+.gallery-text-ink {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  opacity: 0.32;
+  font: 11px/15px "Mya Nunito", sans-serif;
+  text-align: left;
+}
+
+.gallery-text-ink > span {
+  position: absolute;
+  white-space: pre;
+}
+
+.gallery-text-label {
+  --label-outline: 14px;
+  position: relative;
+  max-width: 62%;
+  min-width: 0;
+  padding: 0.2em 0.45em;
+  line-height: 1.25;
+}
+
+.gallery-text-label > * {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-text-file {
+  font: 11px/1.35 var(--s-mono);
+}
+
+.gallery-text-baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.board .photo::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 46px;
+  height: 15px;
+  translate: -50% 0;
+  rotate: var(--tape, -3deg);
+  background: var(--s-tape);
+  border: 1px solid color-mix(in srgb, var(--ddlc-blush) 55%, transparent);
+  pointer-events: none;
+}
+
+.board .photo:hover,
+.board .photo:focus-visible {
+  z-index: 30;
+  rotate: 0deg;
+  scale: 1.035;
+  box-shadow:
+    6px 9px 0 var(--ddlc-plum),
+    0 14px 26px rgb(74 50 22 / 0.35);
+}
+
+.board .photo:focus-visible {
+  outline: 3px solid var(--ddlc-plum);
+  outline-offset: 2px;
+}
+
+.board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+
+.board-foot[hidden] {
+  display: none;
+}
+
+.board-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.board-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 1px solid var(--ddlc-ink);
+  background: var(--ddlc-paper);
+  cursor: pointer;
+}
+
+.board-dot[aria-current="true"] {
+  background: var(--ddlc-plum);
+  border-color: var(--ddlc-plum);
+}
+
+/* ---------- просмотр кадра ---------- */
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 380px);
+  gap: 18px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--ddlc-base01) 96%, transparent);
+  animation: viewer-in 0.18s ease both;
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.viewer-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.viewer-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border: 3px solid var(--ddlc-paper);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
+  rotate: -0.3deg;
+}
+
+.viewer-image[hidden],
+.viewer-text[hidden] {
+  display: none;
+}
+
+.viewer-text {
+  box-sizing: border-box;
+  width: min(100%, 70ch);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: clamp(16px, 4vw, 40px);
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  border: 2px solid var(--ddlc-ink);
+  line-height: 1.6;
+  user-select: text;
+}
+
+.viewer-text.is-plain {
+  white-space: pre-wrap;
+}
+
+.viewer-text > :first-child { margin-block-start: 0; }
+.viewer-text > :last-child { margin-block-end: 0; }
+.viewer-text img { max-width: 100%; height: auto; }
+.viewer-text pre { overflow: auto; }
+
+.viewer-image.is-in {
+  animation: print-in 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes print-in {
+  from {
+    opacity: 0;
+    scale: 0.975;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* The arrows rest invisible over the picture and wake on a pointer move or a key press,
+   so a frame is seen before the controls are */
+.viewer-arrow {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  translate: 0 -50%;
+  border: 2px solid var(--ddlc-paper);
+  background: rgb(0 0 0 / 0.35);
+  color: var(--ddlc-paper);
+  font: 400 20px/1 var(--s-mono);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.viewer.is-awake .viewer-arrow {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.viewer.is-awake .viewer-arrow:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.viewer-arrow:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A finger has no hover to wake them with, so a touch screen keeps them */
+@media (hover: none) {
+  .viewer-arrow,
+  .viewer-arrow:disabled {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .viewer-arrow:disabled {
+    pointer-events: none;
+  }
+}
+
+.viewer-arrow:hover:not(:disabled) {
+  border-color: var(--ddlc-ink);
+  background: var(--ddlc-blush);
+  color: var(--ddlc-ink);
+}
+
+.viewer-prev {
+  left: 0;
+}
+
+.viewer-next {
+  right: 0;
+}
+
+.viewer-info {
+  align-self: center;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px 20px 22px;
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  border: 2px solid var(--ddlc-ink);
+  box-shadow: 6px 7px 0 var(--ddlc-blush);
+  animation: info-in 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes info-in {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.viewer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewer-album {
+  color: var(--ddlc-plum);
+  font: 400 10px/1 var(--s-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.viewer-counter {
+  margin-left: auto;
+  color: var(--ddlc-muted);
+  font: 400 11px/1 var(--s-mono);
+  letter-spacing: 0.08em;
+}
+
+.viewer-close {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--ddlc-ink);
+  background: var(--ddlc-paper);
+  color: var(--ddlc-ink);
+  font: 400 16px/1 var(--s-mono);
+  box-shadow: 2px 2px 0 var(--ddlc-ink);
+  cursor: pointer;
+}
+
+.viewer-close:hover {
+  border-color: var(--ddlc-plum);
+  color: var(--ddlc-plum);
+  box-shadow: 2px 2px 0 var(--ddlc-plum);
+}
+
+.viewer-info h2 {
+  margin: 14px 0 4px;
+  font: 400 22px/1.2 var(--s-mono);
+}
+
+.viewer-date {
+  margin: 0;
+  color: var(--ddlc-plum);
+  font: 400 12px/1.4 var(--s-mono);
+}
+
+.viewer-desc {
+  margin: 12px 0 0;
+  color: color-mix(in srgb, var(--ddlc-ink) 76%, var(--ddlc-jacket));
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.viewer-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin: 18px 0;
+  padding: 10px 14px;
+  font: 400 13px/1 var(--s-mono);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.viewer-size {
+  opacity: 0.8;
+}
+
+.viewer-exif {
+  margin: 0 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--ddlc-line);
+  color: var(--ddlc-muted);
+  font: 400 10px/1 var(--s-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  margin: 0;
+}
+
+.kv dt {
+  color: color-mix(in srgb, var(--ddlc-ink) 55%, var(--ddlc-jacket));
+  font: 400 11px/1.5 var(--s-mono);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.kv dd {
+  margin: 0;
+  color: var(--ddlc-ink);
+  font: 400 12.5px/1.5 var(--s-mono);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* ---------- подвал ---------- */
+
+.foot {
+  margin-top: auto;
+  padding: 22px var(--ddlc-gap) 18px;
+  border-top: 2px solid var(--ddlc-line);
+  background: color-mix(in srgb, var(--ddlc-panel) 92%, var(--ddlc-blush));
+  font-family: var(--s-mono);
+}
+
+.foot-inner {
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+.foot-main,
+.foot-resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+
+.foot-signature {
+  margin: 0;
+  color: var(--ddlc-ink);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.foot-signature span {
+  color: var(--ddlc-muted);
+  font-size: 12px;
+}
+
+.foot-nav,
+.foot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.foot-nav .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.foot-resources {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ddlc-line);
+  gap: 6px 16px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.foot-tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.foot-resources a {
+  color: var(--ddlc-link);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.foot-resources a:hover {
+  color: var(--ddlc-link-live);
+}
+
+/* The strip of dokis closes the ddlc wall instead of taking a cell of it. The girls, their
+   frames and the whole motion are the kit's ddlc-dokis.css; this card only gives the strip its
+   height. 95px is the canvas drawn at that height, and the kit adds the hop above it, which puts
+   the strip at 118px */
+.dokis {
+  grid-column: span 4;
+  align-self: end;
+  width: 100%;
+  margin: 0;
+  --ddlc-sticker-fit: 95px;
+}
+
+/* ---------- адаптив ---------- */
+
+@media (max-width: 1080px) {
+  .viewer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .viewer-info {
+    align-self: stretch;
+    max-height: 42vh;
+    padding: 14px 16px 18px;
+  }
+
+  .viewer-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 760px) {
+  .view {
+    padding: 20px 12px 48px;
+  }
+
+  .me-stage {
+    opacity: 0.55;
+  }
+
+  .flow-back {
+    display: none;
+  }
+
+  .me-card {
+    margin-top: 4vh;
+    padding: 18px 16px;
+  }
+
+  .section-head h2 {
+    font-size: 24px;
+  }
+
+  .board {
+    height: clamp(320px, 68vh, 620px);
+  }
+
+  .folder-grid {
+    gap: 26px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .panel-inner,
+  .dokis .ddlc-doki,
+  .dokis .ddlc-doki > i {
+    animation: none !important;
+  }
+
+  .me-stage {
+    transition: none;
+  }
+
+  .panel,
+  .flow,
+  .panels {
+    will-change: auto;
+  }
+}

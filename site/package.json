@@ -1,0 +1,33 @@
+{
+  "name": "rokokol-art",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.22.3"
+  },
+  "scripts": {
+    "check": "npm run typecheck && npm run lint",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test --test-reporter=spec tests/*.test.ts",
+    "build": "node src/build.ts",
+    "preview": "node src/preview.ts dist",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@chenglou/pretext": "1.0.0",
+    "markdown-it": "14.3.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "24.10.13",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "sirv": "3.0.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

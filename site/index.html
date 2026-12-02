@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description"
+    content="Прототип личного сайта: карточка обо мне, проекты, галерея с альбомами и метаданными снимков" />
+  <title>rokokol.art — прототип</title>
+  <script src="theme-init.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="assets/ddlc-ui.css" />
+  <link rel="stylesheet" href="assets/ddlc-dokis.css" />
+  <link rel="stylesheet" href="site.css" />
+</head>
+
+<body data-initial-view="me">
+  <canvas class="cloud" id="cloud" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="brand" href="#me"><svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <rect class="mark-ground" width="16" height="16" />
+        <g class="mark-one">
+          <rect x="1" y="12" width="2" height="4" />
+          <rect x="3" y="8" width="2" height="4" />
+          <rect x="5" y="4" width="2" height="4" />
+          <rect x="7" y="0" width="2" height="4" />
+        </g>
+        <g class="mark-two">
+          <rect x="7" y="12" width="2" height="4" />
+          <rect x="9" y="8" width="2" height="4" />
+          <rect x="11" y="4" width="2" height="4" />
+          <rect x="13" y="0" width="2" height="4" />
+        </g>
+      </svg>rokokol.art</a>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы">
+      <button role="tab" data-view="me" aria-selected="true">обо мне</button>
+      <button role="tab" data-view="projects" aria-selected="false">
+        проекты
+      </button>
+      <button role="tab" data-view="gallery" aria-selected="false">
+        галерея
+      </button>
+    </nav>
+    <div class="bar-end">
+      <button class="icon-button" id="theme" type="button" aria-label="Тема: системная" title="Тема: системная">
+        <svg viewBox="0 0 8 8" aria-hidden="true">
+          <path id="theme-icon" />
+        </svg>
+      </button>
+      <a class="icon-button" href="https://github.com/rokokol" aria-label="GitHub" title="GitHub" target="_blank"
+        rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+        </svg>
+      </a>
+      <a class="icon-button" href="https://t.me/rokokoschannel" aria-label="Telegram" title="Telegram" target="_blank"
+        rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M15.4 1.6.6 7.3c-.8.3-.8.9 0 1.1l3.7 1.2 1.4 4.4c.2.5.4.6.8.2l2-1.8 3.9 2.9c.7.4 1.2.2 1.4-.7l2.5-11.9c.3-1.1-.4-1.6-1.2-1.3z" />
+        </svg>
+      </a>
+      <a class="icon-button" href="https://www.youtube.com/@rokokolite" aria-label="YouTube" title="YouTube"
+        target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M15.3 4.6a2 2 0 0 0-1.4-1.4C12.7 2.8 8 2.8 8 2.8s-4.7 0-5.9.4A2 2 0 0 0 .7 4.6C.3 5.8.3 8 .3 8s0 2.2.4 3.4a2 2 0 0 0 1.4 1.4c1.2.4 5.9.4 5.9.4s4.7 0 5.9-.4a2 2 0 0 0 1.4-1.4c.4-1.2.4-3.4.4-3.4s0-2.2-.4-3.4zM6.5 10.3V5.7L10.5 8z" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="view view-me" id="view-me">
+      <div class="me-stage">
+        <div class="flow flow-back" id="flow" aria-hidden="true"></div>
+        <div class="panels" id="panels"></div>
+      </div>
+
+      <aside class="me-card" id="me-card">
+        <div class="me-photo">
+          <img src="assets/media/me.webp" alt="Портрет" width="180" height="180" />
+          <span class="stamp" aria-hidden="true">ilyusha</span>
+        </div>
+        <h1>Лещенко Илья Федорович</h1>
+        <p class="tagline">прикладная математика · КФУ · Казань</p>
+
+        <p class="prose">
+          Когда я чувствую себя одиноко, то очень хоче поделиться чем-то
+          прикольным, что сделал сам. И, похоже, что такое происходит
+          достаточно часто
+        </p>
+        <p class="prose">
+          На этом сайте-визитке есть как мои боевые проекты, так и просто
+          забавные штуки, которые я коллекционирую. А еще моя фотогаллерея.
+          Увлекаюсь фотографией. И, пожалуй, это единственная область сейчас,
+          где я не применяю ИИ
+        </p>
+
+        <ul class="links">
+          <li>
+            <a href="https://github.com/rokokol" target="_blank" rel="noopener">github.com/rokokol</a>
+          </li>
+          <li>
+            <a href="https://t.me/rokokolite" target="_blank" rel="noopener">@rokokolite</a>
+          </li>
+          <li>
+            <a href="https://www.youtube.com/@rokokolite" target="_blank" rel="noopener">youtube.com/@rokokolite</a>
+          </li>
+          <li>
+            <a href="mailto:mailofilyusha@gmail.com">mailofilyusha@gmail.com</a>
+          </li>
+        </ul>
+
+        <!-- resume-list -->
+      </aside>
+    </section>
+
+    <section class="view" id="view-projects" hidden>
+      <div class="section-head">
+        <h2>крупное</h2>
+        <p class="note">Мои сайты и каналы</p>
+        <div class="shots" id="shots" aria-hidden="true"></div>
+      </div>
+      <div class="wall" id="big-grid"></div>
+
+      <div class="section-head">
+        <h2>MyaOS</h2>
+        <p class="note">Мой конфиг и всё, что из него выросло</p>
+      </div>
+      <div class="wall" id="myaos-wrap"></div>
+
+      <div class="section-head" id="ddlc-head">
+        <h2>DDLC</h2>
+        <p class="note">Творчество, посвящённое любимой игре</p>
+      </div>
+      <div class="wall" id="ddlc-grid"></div>
+
+      <div class="section-head">
+        <h2>Obsidian</h2>
+        <p class="note">Плагины, инструменты и темы для моего волта</p>
+      </div>
+      <div class="wall" id="obsidian-grid"></div>
+
+      <div class="section-head">
+        <h2>скиллы</h2>
+        <p class="note">
+          Самописные скиллы для агентов. В сети мусора больше, чем готовых
+          инструментов
+        </p>
+      </div>
+      <div class="wall" id="skills-wrap"></div>
+
+      <div class="section-head">
+        <h2>остальное</h2>
+        <p class="note">Небольшие проектики, которые мне понравились</p>
+      </div>
+      <div class="wall" id="small-grid"></div>
+    </section>
+
+    <section class="view" id="view-gallery" hidden>
+      <div id="album-list">
+        <div class="section-head">
+          <h2>альбомы</h2>
+          <p class="note">Мои работы, находки и фотографии</p>
+        </div>
+        <div class="folder-grid" id="albums"></div>
+      </div>
+
+      <div id="album-view" hidden>
+        <div class="album-head">
+          <a class="button album-back" id="albums-back" href="#gallery">← папки</a>
+          <h2 id="album-title"></h2>
+          <p class="note" id="album-note"></p>
+          <div class="pager" id="pager">
+            <button class="board-arrow" id="page-prev" type="button" aria-label="Предыдущая страница доски">
+              ‹
+            </button>
+            <span class="pager-count" id="page-count" aria-live="polite"></span>
+            <button class="board-arrow" id="page-next" type="button" aria-label="Следующая страница доски">
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div class="board" id="board" role="group" aria-label="работы в альбоме">
+          <div class="board-strip" id="board-strip"></div>
+        </div>
+
+        <div class="board-foot" id="board-foot">
+          <div class="board-dots" id="page-dots"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
+    <div class="viewer-stage">
+      <img class="viewer-image" id="viewer-image" alt="" />
+      <div class="viewer-text" id="viewer-text" role="region" aria-label="Текст файла" tabindex="0" hidden></div>
+      <button class="viewer-arrow viewer-prev" id="viewer-prev" type="button" aria-label="Предыдущая работа">
+        ‹
+      </button>
+      <button class="viewer-arrow viewer-next" id="viewer-next" type="button" aria-label="Следующая работа">
+        ›
+      </button>
+    </div>
+
+    <aside class="viewer-info">
+      <div class="viewer-top">
+        <span class="viewer-album" id="viewer-album"></span>
+        <span class="viewer-counter" id="viewer-counter"></span>
+        <button class="viewer-close" id="viewer-close" type="button" aria-label="Закрыть, Esc">
+          ×
+        </button>
+      </div>
+      <h2 id="viewer-title"></h2>
+      <p class="viewer-date" id="viewer-date"></p>
+      <p class="viewer-desc" id="viewer-desc" hidden></p>
+      <a class="button primary viewer-download" id="viewer-download" download>
+        <span>скачать</span>
+        <span class="viewer-size" id="viewer-size"></span>
+      </a>
+      <h3 class="viewer-exif" id="viewer-meta">exif</h3>
+      <dl class="kv" id="viewer-kv"></dl>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="foot-main">
+        <p class="foot-signature">RokokoL <span><!-- build-year --></span></p>
+        <nav class="foot-nav" aria-label="Разделы сайта">
+          <a class="button" href="#me">Обо мне</a>
+          <a class="button" href="#projects">Проекты</a>
+          <a class="button" href="#gallery">Галерея</a>
+        </nav>
+      </div>
+      <div class="foot-resources">
+        <a href="https://github.com/rokokol/rokokol">Репозиторий сайта</a>
+        <ul class="foot-tools" aria-label="Инструменты сайта">
+          <li><a href="https://github.com/rokokol/ddlc-themes">DDLC Themes</a></li>
+          <li><a href="https://github.com/rokokol/ddlc-palette">DDLC Palette</a></li>
+          <li><a href="https://github.com/chenglou/pretext">Pretext</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="site.js"></script>
+</body>
+
+</html>

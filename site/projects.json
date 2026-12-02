@@ -1,0 +1,402 @@
+{
+  "myaos": [
+    {
+      "name": "MyaOS",
+      "url": "https://mya-os.rokokol.art/",
+      "desc": "Личный NixOS-флейк для компьютера, ноутбука, мини-сервера и в будущем даже телефона",
+      "note": "из него же выросла Мия Лобстермейд — мой личный ИИ ассистент, который отлично выполняет полезную работу и хорошо кипятит океан",
+      "tags": [
+        "nix"
+      ],
+      "thumb": "assets/media/myaos-preview.png"
+    }
+  ],
+  "familyRepos": [
+    "ddlc-palette",
+    "ddlc-themes",
+    "ddlc.nvim",
+    "ddlc-sddm-theme",
+    "ddlc-hyprlock",
+    "ddlc-rofi-theme",
+    "skvpn",
+    "rofi-wooordhunt",
+    "hyprland-screen-shader",
+    "virtual-media-devices",
+    "claude-account",
+    "myaos-standard-skill",
+    "archive-mount.yazi",
+    "rename-case.yazi"
+  ],
+  "big": [
+    {
+      "name": "MolvAI",
+      "url": "https://molvai.rokokol.art",
+      "desc": "Убийца WhisprFlow на Rust 🦀 изначально написанный в рамках хакатона",
+      "tags": [
+        "rust",
+        "голос"
+      ],
+      "mono": "M",
+      "label": "molvai.rokokol.art",
+      "thumb": "assets/media/molvai.jpg",
+      "tone": "sayori"
+    },
+    {
+      "name": "Obsidian Thing",
+      "url": "https://obsidian-thing.rokokol.art",
+      "desc": "MCP для Obsidian. Работает без приложения, есть эмбеддинги и линтер",
+      "tags": [
+        "mcp",
+        "obsidian"
+      ],
+      "mono": "OT",
+      "label": "obsidian-thing.rokokol.art",
+      "thumb": "assets/media/obsidian-thing-preview.png"
+    },
+    {
+      "name": "Truck-kun Tower",
+      "url": "https://tower.rokokol.art",
+      "desc": "Браузерная tower defence на двоих. Так сказать, \"Ачивка\" за личный игровой сервер",
+      "tags": [
+        "web",
+        "game"
+      ],
+      "mono": "TT",
+      "label": "tower.rokokol.art",
+      "thumb": "assets/media/truck-kun.gif"
+    },
+    {
+      "name": "Нишева Богодельня",
+      "url": "https://t.me/rokokoschannel",
+      "desc": "Telegram канал для всякой нишевой ерунды из жизни и моих проектов",
+      "tags": [
+        "telegram"
+      ],
+      "thumb": "assets/media/would-be-scientific-storeroom.webp"
+    },
+    {
+      "name": "Easy Bitmap maker",
+      "url": "https://bitmap.rokokol.art",
+      "desc": "Редактор битмапов с экспортом в C-массивы для OLED, матриц и символов LCD",
+      "tags": [
+        "arduino",
+        "tool"
+      ],
+      "thumb": "assets/media/easy-bitmap.webp"
+    },
+    {
+      "name": "Bad String!!",
+      "url": "https://youtu.be/_Mud6MHTTXw?si=JfD0JKiNXs7O8d0Z",
+      "desc": "Bad Apple!! как вынужденное волновое уравнение поперечных колебаний двух струн",
+      "tags": [
+        "math",
+        "video"
+      ],
+      "mono": "BS",
+      "label": "github.com/rokokol/BadString",
+      "thumb": "assets/media/BadString.jpg"
+    }
+  ],
+  "ddlc": [
+    {
+      "name": "DDLC Palette",
+      "url": "https://github.com/rokokol/ddlc-palette",
+      "desc": "Палитра DDLC, снятая с официального сайта",
+      "tags": [
+        "colour"
+      ],
+      "thumb": "assets/media/ddlc-palette.png"
+    },
+    {
+      "name": "DDLC Themes",
+      "url": "https://github.com/rokokol/ddlc-themes",
+      "desc": "Темы для kitty, btop, Super Productivity, matplotlib, Claude Code, opencode и прочего. Вебкит для сайта",
+      "tags": [
+        "themes"
+      ],
+      "thumb": "assets/media/ddlc-themes-pair.png"
+    },
+    {
+      "name": "DDLC theme for Neovim",
+      "url": "https://github.com/rokokol/ddlc.nvim",
+      "desc": "Светлая и темная темы для NeoVim",
+      "tags": [
+        "neovim"
+      ],
+      "thumb": "assets/media/ddlc.nvim.png"
+    },
+    {
+      "name": "DDLC Login Screen",
+      "url": "https://github.com/rokokol/ddlc-sddm-theme",
+      "desc": "Экран входа SDDM на QML и Qt6 в стиле DDLC",
+      "tags": [
+        "sddm"
+      ],
+      "thumb": "assets/media/sddm.webp"
+    },
+    {
+      "name": "Monika's Lock Screen",
+      "url": "https://github.com/rokokol/ddlc-hyprlock",
+      "desc": "Экран блокировки с диалогом Моники из третьего акта",
+      "tags": [
+        "hyprland"
+      ],
+      "thumb": "assets/media/ddlc-hyprlock.gif"
+    },
+    {
+      "name": "DDLC theme for Rofi",
+      "url": "https://github.com/rokokol/ddlc-rofi-theme",
+      "desc": "Тема rofi в цветах DDLC",
+      "tags": [
+        "rofi"
+      ],
+      "thumb": "assets/media/ddlc-rofi-theme-pair.png"
+    }
+  ],
+  "obsidian": [
+    {
+      "name": "Obsidian Media Gallery",
+      "url": "https://github.com/rokokol/obsidian-media-gallery",
+      "desc": "Доработанный форк популярного плагина для галлереи",
+      "tags": [
+        "плагин",
+        "typescript"
+      ],
+      "thumb": "assets/media/obsidian-media-gallery.png"
+    },
+    {
+      "name": "FSRS Vocabulary for Obsidian",
+      "url": "https://github.com/rokokol/obsidian-fsrs-vocabulary",
+      "desc": "Заметки-словари с умным механизмом для изучения новых слов, терминов и чего угодно другого",
+      "tags": [
+        "плагин",
+        "fsrs"
+      ],
+      "thumb": "assets/media/obsidian-fsrs-vocabulary.png"
+    },
+    {
+      "name": "DDLC theme for Obsidian",
+      "url": "https://github.com/rokokol/ddlc-obsidian-theme",
+      "desc": "Первая Obsidian тема в стиле DDLC",
+      "tags": [
+        "тема",
+        "ddlc"
+      ],
+      "thumb": "assets/media/ddlc-obsidian-theme.jpg"
+    },
+    {
+      "name": "Spellcheck Fix for Obsidian",
+      "url": "https://github.com/rokokol/obsidian-spellcheck-fix",
+      "desc": "Фикс spellcheck для старых версих Obsidian на Linux",
+      "tags": [
+        "плагин",
+        "linux"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Agent Skills",
+      "url": "https://github.com/rokokol/skills",
+      "desc": "Тут все мои публичные скиллы",
+      "tags": [
+        "agents"
+      ],
+      "mono": "S",
+      "label": "github.com/rokokol/skills"
+    },
+    {
+      "name": "Bash Best Practices",
+      "url": "https://github.com/rokokol/bash-best-practices-skill",
+      "desc": "Сборник ошибок, что так и наровят допускать ИИ-агенты. И еще общий стиль для написания скриптов",
+      "tags": [
+        "shell"
+      ]
+    },
+    {
+      "name": "Nix Best Practices",
+      "url": "https://github.com/rokokol/nix-best-practices-skill",
+      "desc": "Общий стиль для написания на nix и сборник частых ошибок",
+      "tags": [
+        "nix"
+      ]
+    },
+    {
+      "name": "CI Skill",
+      "url": "https://github.com/rokokol/ci-skill",
+      "desc": "Как правильно писать CI/CD: пины, каскады, гейты",
+      "tags": [
+        "ci"
+      ]
+    },
+    {
+      "name": "MyaOS Standard Skill",
+      "url": "https://github.com/rokokol/myaos-standard-skill",
+      "desc": "Попытка заставить агентов писать кросс-платформенные проекты с поддержкой Nix",
+      "tags": [
+        "nix",
+        "shell"
+      ]
+    },
+    {
+      "name": "Tests Skill",
+      "url": "https://github.com/rokokol/tests-skill",
+      "desc": "Мой любимый скилл, благодаря которому агент допускает в разы меньше ошибок (не содержит \"Не допускай ошибок\")",
+      "tags": [
+        "tests"
+      ]
+    }
+  ],
+  "myaosTools": [
+    {
+      "name": "SkVPN",
+      "url": "https://github.com/rokokol/skvpn",
+      "desc": "Как-то я столкнулся с тем, что мне необходим личный VPN клиент. И написал таковой на базе sing-box",
+      "tags": [
+        "vpn"
+      ]
+    },
+    {
+      "name": "Virtual Camera and Microphone",
+      "url": "https://github.com/rokokol/virtual-media-devices",
+      "desc": "Виртуальная камера и микрофон, которые пользуются обычными медиафайлами",
+      "tags": [
+        "linux"
+      ]
+    },
+    {
+      "name": "Screen Shaders for Hyprland",
+      "url": "https://github.com/rokokol/hyprland-screen-shader",
+      "desc": "Менеджмент и использование шейдеров Hyprland через rofi",
+      "tags": [
+        "glsl"
+      ],
+      "thumb": "assets/media/hyprland-screen-shader.png"
+    },
+    {
+      "name": "Claude Code Account Switcher",
+      "url": "https://github.com/rokokol/claude-account",
+      "desc": "Переключение аккаунтов Claude Code с общей памятью и общим набором скиллов",
+      "tags": [
+        "agents"
+      ]
+    },
+    {
+      "name": "WooordHunt for Rofi",
+      "url": "https://github.com/rokokol/rofi-wooordhunt",
+      "desc": "Словарь wooordhunt в rofi",
+      "tags": [
+        "rofi"
+      ],
+      "thumb": "assets/media/rofi-wooordhunt.png"
+    },
+    {
+      "name": "Browse Archives in Yazi",
+      "url": "https://github.com/rokokol/archive-mount.yazi",
+      "desc": "Позволяет смотреть архивы как папки в Yazi, смотреть содержимое и править прямо в архиве",
+      "tags": [
+        "yazi"
+      ]
+    },
+    {
+      "name": "Rename Case in Yazi",
+      "url": "https://github.com/rokokol/rename-case.yazi",
+      "desc": "Плагин Yazi для смены регистра имён и транслитерации русского в латиницу",
+      "tags": [
+        "yazi"
+      ]
+    }
+  ],
+  "small": [
+    {
+      "name": "Skibidi VPN",
+      "url": "https://github.com/rokokol/skibidi-vpn",
+      "desc": "Ansible-роли, которые разворачивают и держат VPN-ноды на 3x-ui",
+      "tags": [
+        "ansible"
+      ]
+    },
+    {
+      "name": "Fly vs. CyberSafe",
+      "url": "https://fly.rokokol.art",
+      "desc": "Дрозофила вскрывает PIN сейфа по утечке времени 💀",
+      "tags": [
+        "web",
+        "ml"
+      ],
+      "thumb": "assets/media/fly.png"
+    },
+    {
+      "name": "Моя Курсовая",
+      "url": "https://github.com/rokokol/schwartz",
+      "desc": "Курсовая: метод Шварца, аддитивная и мультипликативная схемы, отчёт в LaTeX",
+      "tags": [
+        "math"
+      ]
+    },
+    {
+      "name": "Орбиты Аренсторфа",
+      "url": "https://github.com/rokokol/arenstorf_plusplus",
+      "desc": "Ограниченная задача трёх тел: адаптивный метод Мерсона с AVX и оценка вероятности столкновения",
+      "tags": [
+        "math",
+        "c++"
+      ]
+    },
+    {
+      "name": "LampCraft",
+      "url": "https://github.com/rokokol/lampcraft",
+      "desc": "Клон Minecraft на OpenGL на C++, выросший из домашки до играбельной игры",
+      "tags": [
+        "c++"
+      ],
+      "thumb": "assets/media/lampcraft.png"
+    },
+    {
+      "name": "Shrimp Run",
+      "url": "https://github.com/rokokol/shrimp_run",
+      "desc": "Игра про креветку для Arduino в стиле Google Dino, с пасхалками и концовкой. Написал как подарок на день рождения",
+      "tags": [
+        "arduino"
+      ],
+      "thumb": "assets/media/shrimp_run.png"
+    },
+    {
+      "name": "RingPulse Station",
+      "url": "https://github.com/rokokol/RingPulse-Station",
+      "desc": "Настольные часы на Arduino. LED-кольцо, микрофон, метеостанция, энкодер",
+      "tags": [
+        "arduino"
+      ],
+      "thumb": "assets/media/ringpulse-station.png"
+    },
+    {
+      "name": "Кейкапы Брайля",
+      "url": "https://makerworld.com/en/models/2139220-braille-keycaps",
+      "desc": "Жестко закастомил свою эргономическую клавиатуру",
+      "tags": [
+        "3d"
+      ],
+      "thumb": "assets/media/braille-keycaps.webp"
+    },
+    {
+      "name": "На грани смысла",
+      "url": "https://t.me/edge_of_sense",
+      "desc": "Канал с абсурдными фактами из интернета",
+      "tags": [
+        "telegram"
+      ],
+      "video": "assets/media/edgesense.webm",
+      "thumb": "assets/media/edgesense.webp"
+    },
+    {
+      "name": "A Misty Gallery",
+      "url": "https://t.me/amistygallery",
+      "desc": "Фотогалерея в Telegram",
+      "tags": [
+        "telegram"
+      ],
+      "thumb": "assets/media/misty-gallery.webp"
+    }
+  ]
+}

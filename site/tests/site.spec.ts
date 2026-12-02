@@ -1,0 +1,211 @@
+import { expect, test } from "@playwright/test";
+import corpus from "../public/assets/corpus.json" with { type: "json" };
+import resumes from "../resumes.json" with { type: "json" };
+
+test("lists the resume and serves its PDF without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, ...(baseURL ? { baseURL } : {}) });
+  try {
+    const page = await context.newPage();
+    await page.goto("./");
+    const section = page.getByRole("region", { name: "Резюме" });
+    await expect(section).toHaveCount(resumes.length ? 1 : 0);
+    const links = section.getByRole("list").getByRole("link");
+    await expect(links).toHaveCount(resumes.length);
+    for (const [index, { title }] of resumes.entries()) {
+      const link = links.nth(index);
+      await expect(link).toHaveAccessibleName(title.trim());
+      await expect(link).toBeVisible();
+      const widths = await section.getByRole("list").evaluate((list) => ({
+        list: list.getBoundingClientRect().width,
+        buttons: [...list.querySelectorAll("a")].map((button) => button.getBoundingClientRect().width),
+      }));
+      for (const width of widths.buttons) expect(Math.abs(width - widths.list)).toBeLessThan(1);
+      const href = await link.getAttribute("href");
+      if (href === null) throw new Error("Missing resume link");
+      const pdf = await page.request.get(new URL(href, page.url()).href);
+      expect(pdf.ok()).toBe(true);
+      expect(pdf.headers()["content-type"]).toMatch(/^application\/pdf\b/);
+      expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test("keeps the home and project sections under a Pages path", async ({ page }) => {
+  const pageErrors: Error[] = [];
+  const assetErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error));
+  page.on("response", (response) => {
+    if (new URL(response.url()).hostname === "127.0.0.1" && response.status() >= 400) {
+      assetErrors.push(response.url());
+    }
+  });
+
+  await page.goto("./");
+  await expect(page.getByRole("tab", { name: "обо мне" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#panels img").first()).toHaveJSProperty("complete", true);
+  await expect.poll(() => page.locator("#panels img").first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+  await page.getByRole("tab", { name: "проекты" }).click();
+  await expect(page).toHaveURL(/\/rokokol\/#projects$/);
+  await expect(page.getByRole("link", { name: /MolvAI/ })).toHaveAttribute("href", "https://molvai.rokokol.art");
+  await expect(page.getByRole("link", { name: /MyaOS/, exact: false }).first()).toBeVisible();
+
+  await page.getByRole("button", { name: /Theme: system/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: /Theme: light/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(pageErrors).toEqual([]);
+  expect(assetErrors).toEqual([]);
+});
+
+test("opens the album and a photo, then closes the viewer with Escape", async ({ page }) => {
+  await page.goto("./#gallery");
+  await page.getByRole("button", { name: "открыть папку sayonara" }).click();
+  await expect(page).toHaveURL(/#gallery\/sayonara$/);
+  await expect(page.getByRole("heading", { name: "sayonara" })).toBeVisible();
+  await page.getByRole("group", { name: "работы в альбоме" }).getByRole("button").first().click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole("region", { name: "Текст файла" })).toBeHidden();
+  await expect(viewer.getByRole("link", { name: /скачать/i })).toHaveAttribute("href", /\/full\/.+\.jpg$/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(page).toHaveURL(/#gallery\/sayonara$/);
+});
+
+test("stops collage parallax when a fast upward scroll reaches the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1702, height: 950 });
+  await page.addInitScript(() => { Math.random = () => 0.1; });
+  await page.goto("./");
+  const stage = page.locator(".me-stage");
+  const frame = stage.locator(".panel").first();
+  await expect(frame).toBeVisible();
+  await page.evaluate(() => { window.scrollTo({ top: 500, behavior: "instant" }); });
+  await expect.poll(() => frame.evaluate((node) => {
+    const shift = getComputedStyle(node).getPropertyValue("--scroll-shift");
+    return Number(shift) > 300 && node.getAnimations().length === 0;
+  })).toBe(true);
+
+  const residual = await frame.evaluate(async (node) => {
+    const nextFrame = async (): Promise<void> => new Promise((resolve) => {
+      requestAnimationFrame(() => { resolve(); });
+    });
+    for (const top of [420, 340, 260, 180, 100, 30, 0]) {
+      window.scrollTo({ top, behavior: "instant" });
+      await nextFrame();
+    }
+    await nextFrame();
+    const initial = node.getBoundingClientRect().top;
+    let residual = 0;
+    for (let frame = 0; frame < 8; frame += 1) {
+      await nextFrame();
+      residual = Math.max(residual, Math.abs(node.getBoundingClientRect().top - initial));
+    }
+    return residual;
+  });
+  expect(residual).toBeLessThan(1);
+});
+
+test("keeps collage speed consistent all the way to the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1702, height: 950 });
+  await page.addInitScript(() => { Math.random = () => 0.1; });
+  await page.goto("./");
+  const frame = page.locator(".me-stage .panel").first();
+  await expect(frame).toBeVisible();
+
+  const steps = await frame.evaluate(async (node) => {
+    const nextFrame = async (): Promise<void> => new Promise((resolve) => {
+      requestAnimationFrame(() => { resolve(); });
+    });
+    const layers = document.getElementById("panels");
+    const samples: { shift: number; top: number }[] = [];
+    for (const top of [240, 220, 200, 180, 160, 140, 120, 100, 80, 60, 40, 20, 0]) {
+      window.scrollTo({ top, behavior: "instant" });
+      await nextFrame();
+      await nextFrame();
+      samples.push({
+        shift: Number(layers?.style.getPropertyValue("--scroll-shift") ?? 0),
+        top: node.getBoundingClientRect().top,
+      });
+    }
+    return samples;
+  });
+
+  const speeds: number[] = [];
+  for (let index = 1; index < steps.length; index += 1) {
+    const before = steps[index - 1];
+    const after = steps[index];
+    if (!before || !after) continue;
+    const movement = after.shift - before.shift;
+    if (Math.abs(movement) < 10) continue;
+    speeds.push((after.top - before.top) / movement);
+  }
+  expect(speeds.length).toBeGreaterThan(3);
+  expect(Math.max(...speeds) - Math.min(...speeds)).toBeLessThan(0.01);
+});
+
+test("fits every collage frame inside the stage across scroll and resize", async ({ page }) => {
+  await page.setViewportSize({ width: 1702, height: 950 });
+  await page.addInitScript(() => { Math.random = () => 0.1; });
+  await page.goto("./");
+  const stage = page.locator(".me-stage");
+  await expect(stage.locator(".panel-inner").first()).toBeVisible();
+  const clipped = () => stage.evaluate((node) => {
+    const stage = node.getBoundingClientRect();
+    return [...node.querySelectorAll(".panel-inner")].flatMap((frame, index) => {
+      const box = frame.getBoundingClientRect();
+      if (box.left >= stage.left && box.right <= stage.right && box.top >= stage.top && box.bottom <= stage.bottom) return [];
+      return [index];
+    });
+  });
+
+  await expect.poll(clipped).toEqual([]);
+  await page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
+  await expect.poll(() => page.locator("#panels").evaluate((node) => Number(node.style.getPropertyValue("--scroll-shift")))).toBeGreaterThan(0);
+  await expect.poll(clipped).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(clipped).toEqual([]);
+});
+
+test("shows the publisher and offers usable footer navigation on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("./");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText(`RokokoL ${new Date().getUTCFullYear()}`);
+  await expect(footer).not.toContainText(/прототип/i);
+  const navigation = footer.getByRole("navigation");
+  await expect(navigation.getByRole("link", { name: "Обо мне" })).toHaveAttribute("href", "#me");
+  await expect(navigation.getByRole("link", { name: "Проекты" })).toHaveAttribute("href", "#projects");
+  await expect(footer.getByRole("link", { name: "Репозиторий сайта" })).toHaveAttribute("href", "https://github.com/rokokol/rokokol");
+  expect(await footer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await navigation.getByRole("link", { name: "Галерея" }).click();
+  await expect(page.getByRole("button", { name: "открыть папку sayonara" })).toBeVisible();
+});
+
+test("keeps changing the home text through successive corpus cycles", async ({ page }) => {
+  const start = Date.UTC(2026, 0, 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 100);
+  await page.goto("./");
+  await expect(page.locator("#panels img").first()).toBeVisible();
+  const firstLine = page.locator("#flow span:not([hidden])").first();
+  await expect(firstLine).not.toBeEmpty();
+
+  const collectCycle = async (): Promise<(string | null)[]> => {
+    const lines: (string | null)[] = [];
+    for (let frame = 0; frame < corpus.length; frame += 1) {
+      lines.push(await firstLine.textContent());
+      await page.clock.fastForward(1000);
+    }
+    return lines;
+  };
+  const firstCycle = await collectCycle();
+  const secondCycle = await collectCycle();
+  expect(new Set(secondCycle).size).toBeGreaterThan(1);
+  expect(secondCycle).toEqual(firstCycle);
+});

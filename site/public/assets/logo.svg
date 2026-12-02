@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="rokokol.art">
+  <!-- The mark: two slashes of the site's own typeface on a pixel tile. The tile inverts
+       with the system theme, the way the site itself does -->
+  <style>
+    .ground { fill: #222222 }
+    .one { fill: #dd77bb }
+    .two { fill: #ffbde1 }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #dd77bb }
+      .one { fill: #222222 }
+      .two { fill: #ffffff }
+    }
+  </style>
+  <rect class="ground" width="16" height="16"/>
+  <g class="one">
+    <rect x="1" y="12" width="2" height="4"/>
+    <rect x="3" y="8" width="2" height="4"/>
+    <rect x="5" y="4" width="2" height="4"/>
+    <rect x="7" y="0" width="2" height="4"/>
+  </g>
+  <g class="two">
+    <rect x="7" y="12" width="2" height="4"/>
+    <rect x="9" y="8" width="2" height="4"/>
+    <rect x="11" y="4" width="2" height="4"/>
+    <rect x="13" y="0" width="2" height="4"/>
+  </g>
+</svg>

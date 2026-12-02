@@ -1,0 +1,6 @@
+/artifacts/
+/site/node_modules/
+/site/dist/
+/site/.build-staging/
+/site/playwright-report/
+/site/test-results/
