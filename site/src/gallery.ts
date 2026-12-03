@@ -1,6 +1,7 @@
 import MarkdownIt, { type Options, type Renderer, type Token } from "markdown-it";
 import { fullOf, parseAlbums, textFormat, thumbOf, viewOf, type Album, type AlbumEntry } from "./catalog.ts";
 import { element, escapeHtml, mulberry32, required } from "./dom.ts";
+import { shuffled } from "./shuffle.ts";
 import { paintFlow } from "./home.ts";
 
 const MONTHS = [
@@ -736,9 +737,15 @@ function openAlbumView(id: string): void {
     closeAlbum();
     return;
   }
-  openAlbum = album;
-  // a new seed for the visit: the sheets differ in length and in arrangement each time
+  // A new seed for the visit picks a fresh file order and a fresh board layout
   boardSeed = Math.floor(Math.random() * 2147483647);
+  openAlbum = {
+    ...album,
+    entries: shuffled(
+      album.entries,
+      mulberry32(hashSeed(`${album.id}|${boardSeed}|entries`)),
+    ),
+  };
   albumList.hidden = true;
   albumView.hidden = false;
   albumTitle.textContent = album.title;
