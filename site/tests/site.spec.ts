@@ -123,6 +123,23 @@ test("opens the album and a photo, then closes the viewer with Escape", async ({
   await expect(page).toHaveURL(/#gallery\/sayonara$/);
 });
 
+test("shows camera metadata in a photo preview", async ({ page }) => {
+  await page.goto("./#gallery/nikolskoe");
+  const board = page.getByRole("group", { name: "работы в альбоме" });
+  await expect(board).toBeVisible();
+  await board.getByRole("button").first().click();
+
+  const metadata = page.locator("#viewer-kv");
+  const next = page.getByRole("button", { name: "Следующая работа" });
+  const previous = page.getByRole("button", { name: "Предыдущая работа" });
+  for (let frame = 0; frame < 27; frame += 1) {
+    if (await metadata.getByText("объектив", { exact: true }).count()) break;
+    await (await next.isEnabled() ? next : previous).click();
+  }
+  await expect(metadata.getByText("объектив", { exact: true })).toBeVisible();
+  await expect(metadata).toContainText("EF");
+});
+
 test("keeps off-screen board sheets out of the tab order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./#gallery/sayonara");
