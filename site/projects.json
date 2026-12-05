@@ -309,6 +309,15 @@
   ],
   "small": [
     {
+      "name": "mcp-thing",
+      "url": "https://mcp-thing.rokokol.art/",
+      "desc": "MCP-сервер для коммуникации агентов, дистанционного управления и совместной разработки",
+      "tags": [
+        "mcp",
+        "agents"
+      ]
+    },
+    {
       "name": "Skibidi VPN",
       "url": "https://github.com/rokokol/skibidi-vpn",
       "desc": "Ansible-роли, которые разворачивают и держат VPN-ноды на 3x-ui",
