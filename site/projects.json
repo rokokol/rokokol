@@ -309,13 +309,14 @@
   ],
   "small": [
     {
-      "name": "mcp-thing",
+      "name": "MCP Thing",
       "url": "https://mcp-thing.rokokol.art/",
       "desc": "MCP-сервер для коммуникации агентов, дистанционного управления и совместной разработки",
       "tags": [
         "mcp",
         "agents"
-      ]
+      ],
+      "thumb": "assets/media/mcp-thing-preview.png"
     },
     {
       "name": "Skibidi VPN",
