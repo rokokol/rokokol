@@ -45,14 +45,16 @@ addEventListener("resize", () => {
   }, 160);
 });
 
+let cloud: ReturnType<typeof startCloud> | undefined;
 initTheme({
   button: element("theme", HTMLButtonElement),
   icon: element("theme-icon", SVGPathElement),
   key: THEME_KEY,
+  onChange: () => cloud?.recolor(),
 });
 
 try {
-  startCloud(element("cloud", HTMLCanvasElement), { pitch: 6, radius: 170 });
+  cloud = startCloud(element("cloud", HTMLCanvasElement), { pitch: 6, radius: 170 });
 } catch {
   // The page can run without the decorative canvas
 }
