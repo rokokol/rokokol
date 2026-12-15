@@ -245,15 +245,6 @@
       "tags": [
         "tests"
       ]
-    },
-    {
-      "name": "Scientific Agent Kit",
-      "url": "https://github.com/rokokol/scientific-agent-kit",
-      "desc": "Скиллы для поиска, чтения и критической оценки научных статей плюс упакованный paper-search-mcp",
-      "tags": [
-        "agents",
-        "science"
-      ]
     }
   ],
   "myaosTools": [
