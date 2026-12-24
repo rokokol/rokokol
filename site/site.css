@@ -274,7 +274,7 @@ footer {
   rotate: var(--rot, 0deg);
   cursor: grab;
   animation:
-    pop-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) var(--delay, 0s) backwards,
+    panel-drop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) var(--delay, 0s) backwards,
     bob var(--bob, 4.5s) calc(var(--delay, 0s) + 0.5s) ease-in-out infinite alternate;
   transition: scale 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), rotate 0.25s ease, box-shadow 0.25s ease;
 }
@@ -310,12 +310,14 @@ footer {
   text-overflow: ellipsis;
 }
 
-@keyframes pop-in {
+@keyframes panel-drop {
   from {
-    scale: 0.55;
+    translate: 0 -48px;
+    scale: 0.8;
     opacity: 0;
   }
   to {
+    translate: 0 -2px;
     scale: 1;
     opacity: 1;
   }

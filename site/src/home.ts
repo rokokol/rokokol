@@ -10,6 +10,7 @@ import {
 import type { LayoutCursor, PreparedTextWithSegments } from "@chenglou/pretext";
 import { type Album, fileBase, thumbOf } from "./catalog.ts";
 import { element, mulberry32, reducedMotion, required } from "./dom.ts";
+import { shuffled } from "./shuffle.ts";
 
 const FLOW_FONT = '12.5px "Mya Nunito"';
 const FLOW_LINE = 19;
@@ -322,18 +323,25 @@ const preparedTexts = new Map<string, (PreparedTextWithSegments | null)[]>();
 
 // ---------- the collage ----------
 
-// The pictures behind the card come from one folder of albums.json, so a frame
-// renamed or added there changes here without touching this file
-const SHOWN_ALBUM = "sayonara";
-
 let albums: Album[] = [];
 
-function shownAlbum(): Album | null {
-  return (
-    albums.find((album) => album.id === SHOWN_ALBUM) ??
-    albums.find((album) => album.photos.length > 0) ??
-    null
-  );
+type AlbumPhoto = { album: Album; photo: Album["photos"][number] };
+
+function pickPanels(): AlbumPhoto[] {
+  const target = 5 + Math.floor(Math.random() * 6);
+  const pools = shuffled(albums.filter((album) => album.photos.length > 0), Math.random)
+    .map((album) => ({ album, photos: shuffled(album.photos, Math.random) }));
+  const count = Math.min(target, pools.reduce((total, { photos }) => total + photos.length, 0));
+  const picks: AlbumPhoto[] = [];
+  // Give each album a turn so large albums do not crowd out small ones
+  while (picks.length < count) {
+    for (const { album, photos } of pools) {
+      const photo = photos.pop();
+      if (photo) picks.push({ album, photo });
+      if (picks.length === count) break;
+    }
+  }
+  return picks;
 }
 
 // A new scatter on every load: the seed is drawn once, so a resize keeps the composition
@@ -450,12 +458,7 @@ function meView(): HTMLElement {
 }
 
 function buildPanels(): void {
-  const album = shownAlbum();
-  if (!album) {
-    panelsLayer().replaceChildren();
-    return;
-  }
-  const photos = album.photos;
+  const photos = pickPanels();
   const stage = homeStage();
   const boxes = scatterPanels(
     photos.length,
@@ -465,7 +468,7 @@ function buildPanels(): void {
   );
   const angler = mulberry32(layoutSeed ^ 0x5bf03635);
   const fragment = document.createDocumentFragment();
-  photos.forEach((photo, index) => {
+  photos.forEach(({ album, photo }, index) => {
     const box = boxes[index];
     if (!box) return;
     const panel = document.createElement("div");
@@ -643,9 +646,9 @@ function placeCard(): void {
 // timer, so it never shows the same set twice
 export function startShots(): void {
   const box = document.getElementById("shots");
-  const album = shownAlbum();
-  const photos = album?.photos ?? [];
-  if (!box || !album || !photos.length) return;
+  const album = albums.find((item) => item.photos.length > 0);
+  if (!box || !album) return;
+  const photos = album.photos;
 
   const slots = [0, 1, 2].map((index) => {
     const slot = document.createElement("span");

@@ -223,6 +223,23 @@ test("never shows the previous frame while the next one loads", async ({ page })
   expect(await image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
 });
 
+for (const { count, random, viewport } of [
+  { count: 5, random: 0, viewport: { width: 1440, height: 900 } },
+  { count: 10, random: 0.999, viewport: { width: 390, height: 844 } },
+]) {
+  test(`shows ${count} distinct photos from different albums on the home page`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.addInitScript((value: number) => { Math.random = () => value; }, random);
+    await page.goto("./");
+    const photos = page.locator("#panels .panel-inner img");
+    await expect(photos).toHaveCount(count);
+    const sources = await photos.evaluateAll((images: HTMLImageElement[]) => images.map((image) => image.src));
+    expect(new Set(sources).size).toBe(count);
+    expect(new Set(sources.map((source) => new URL("../", source).href)).size).toBeGreaterThan(1);
+    await expect.poll(() => photos.evaluateAll((images: HTMLImageElement[]) => images.every((image) => image.naturalWidth > 0))).toBe(true);
+  });
+}
+
 test("stops collage parallax when a fast upward scroll reaches the top", async ({ page }) => {
   await page.setViewportSize({ width: 1702, height: 950 });
   await page.addInitScript(() => { Math.random = () => 0.1; });
@@ -296,10 +313,13 @@ test("keeps collage speed consistent all the way to the top", async ({ page }) =
 
 test("fits every collage frame inside the stage across scroll and resize", async ({ page }) => {
   await page.setViewportSize({ width: 1702, height: 950 });
-  await page.addInitScript(() => { Math.random = () => 0.1; });
+  await page.addInitScript(() => { Math.random = () => 0.999; });
   await page.goto("./");
   const stage = page.locator(".me-stage");
-  await expect(stage.locator(".panel-inner").first()).toBeVisible();
+  const photos = stage.locator(".panel-inner img");
+  await expect(photos).toHaveCount(10);
+  const sources = () => photos.evaluateAll((images: HTMLImageElement[]) => images.map((image) => image.src));
+  const initialSources = await sources();
   const clipped = () => stage.evaluate((node) => {
     const stage = node.getBoundingClientRect();
     return [...node.querySelectorAll(".panel-inner")].flatMap((frame, index) => {
@@ -314,6 +334,14 @@ test("fits every collage frame inside the stage across scroll and resize", async
   await expect.poll(() => page.locator("#panels").evaluate((node) => Number(node.style.getPropertyValue("--scroll-shift")))).toBeGreaterThan(0);
   await expect.poll(clipped).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(clipped).toEqual([]);
+  expect(await sources()).toEqual(initialSources);
+
+  await page.goto("./");
+  await expect(photos).toHaveCount(10);
+  await expect.poll(clipped).toEqual([]);
+  await page.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); });
+  await expect.poll(() => page.locator("#panels").evaluate((node) => Number(node.style.getPropertyValue("--scroll-shift")))).toBeGreaterThan(0);
   await expect.poll(clipped).toEqual([]);
 });
 
