@@ -110,9 +110,12 @@ test("keeps the home and project sections under a Pages path", async ({ page }) 
 
 test("opens the album and a photo, then closes the viewer with Escape", async ({ page }) => {
   await page.goto("./#gallery");
-  await page.locator('#albums button[data-album="sayonara"]').click();
-  await expect(page).toHaveURL(/#gallery\/sayonara$/);
-  await expect(page.locator("#album-title")).toBeVisible();
+  const folder = page.getByRole("button", { name: "открыть папку Астроавгуст 2026" });
+  await expect(folder).toBeVisible();
+  await expect(page.locator('#albums button[data-album="sayonara"]')).toHaveCount(0);
+  await folder.click();
+  await expect(page.locator("#album-title")).toHaveText("Астроавгуст 2026");
+  const albumURL = page.url();
   await page.getByRole("group", { name: "работы в альбоме" }).getByRole("button").first().click();
   const viewer = page.getByRole("dialog");
   await expect(viewer).toBeVisible();
@@ -120,7 +123,7 @@ test("opens the album and a photo, then closes the viewer with Escape", async ({
   await expect(viewer.getByRole("link", { name: /скачать/i })).toHaveAttribute("href", /\/full\/.+\.jpg$/);
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
-  await expect(page).toHaveURL(/#gallery\/sayonara$/);
+  await expect(page).toHaveURL(albumURL);
 });
 
 test("shows camera metadata in a photo preview", async ({ page }) => {
@@ -142,7 +145,7 @@ test("shows camera metadata in a photo preview", async ({ page }) => {
 
 test("keeps off-screen board sheets out of the tab order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./#gallery/sayonara");
+  await page.goto("./#gallery/nikolskoe");
   const board = page.getByRole("group", { name: "работы в альбоме" });
   const sheets = board.locator(".board-page");
   await expect(sheets.nth(1)).toHaveCount(1);
@@ -201,7 +204,7 @@ test("never shows the previous frame while the next one loads", async ({ page })
   });
   expect(contrast).toBeGreaterThan(4.5);
 
-  await page.goto("./#gallery/sayonara");
+  await page.goto("./#gallery/nikolskoe");
   await page.getByRole("group", { name: "работы в альбоме" }).getByRole("button").first().click();
   const viewer = page.getByRole("dialog");
   const image = viewer.locator("#viewer-image");
